@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="FactureBJ : clients, paiement simulé et factures dans un fichier HTML autonome.">
+    <title>FactureBJ — Facturation autonome</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #172033;
+        background: #f3f4f8;
+        font-synthesis: none;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      .container {
+        width: min(1080px, calc(100% - 32px));
+        margin-inline: auto;
+      }
+
+      .hero {
+        padding: 64px 0 88px;
+        color: white;
+        background: linear-gradient(135deg, #312e81, #4f46e5 55%, #6366f1);
+      }
+
+      .eyebrow,
+      .step {
+        margin: 0 0 8px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow {
+        color: #c7d2fe;
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(40px, 7vw, 64px);
+        line-height: 1;
+      }
+
+      .hero-text {
+        max-width: 620px;
+        margin: 20px 0;
+        color: #e0e7ff;
+        font-size: 18px;
+        line-height: 1.6;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 7px 12px;
+        border: 1px solid #a5b4fc;
+        border-radius: 999px;
+        color: #e0e7ff;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      main {
+        margin-top: -40px;
+        padding-bottom: 32px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .card {
+        margin-bottom: 20px;
+        padding: 28px;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        background: white;
+        box-shadow: 0 12px 30px rgb(23 32 51 / 6%);
+      }
+
+      .grid .card {
+        margin-bottom: 0;
+      }
+
+      .card h2 {
+        margin: 0 0 20px;
+        font-size: 22px;
+      }
+
+      .step {
+        color: #4f46e5;
+      }
+
+      form {
+        display: grid;
+        gap: 10px;
+      }
+
+      label {
+        margin-top: 8px;
+        color: #374151;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      input,
+      select {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 9px;
+        color: #172033;
+        background: white;
+      }
+
+      input:focus,
+      select:focus,
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #c7d2fe;
+        outline-offset: 2px;
+      }
+
+      button {
+        min-height: 44px;
+        margin-top: 14px;
+        padding: 10px 16px;
+        border: 0;
+        border-radius: 9px;
+        color: white;
+        background: #4f46e5;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #4338ca;
+      }
+
+      button.secondary {
+        color: #4338ca;
+        background: #eef2ff;
+      }
+
+      button.secondary:hover {
+        background: #e0e7ff;
+      }
+
+      .field-row {
+        display: grid;
+        grid-template-columns: 1fr 120px;
+        gap: 12px;
+      }
+
+      .field-row > div {
+        display: grid;
+        gap: 10px;
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .count {
+        color: #6b7280;
+        font-size: 14px;
+      }
+
+      .list {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .list li {
+        display: grid;
+        gap: 4px;
+        padding: 14px 16px;
+        border-radius: 10px;
+        background: #f8fafc;
+      }
+
+      .list span,
+      .empty {
+        color: #6b7280;
+        font-size: 14px;
+      }
+
+      .invoices {
+        display: grid;
+        gap: 12px;
+      }
+
+      .invoice {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px 20px;
+        align-items: center;
+        padding: 18px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+      }
+
+      .invoice h3,
+      .invoice p {
+        margin: 0;
+      }
+
+      .invoice p {
+        margin-top: 5px;
+        color: #6b7280;
+        font-size: 14px;
+      }
+
+      .amount {
+        color: #4338ca;
+        font-size: 20px;
+        white-space: nowrap;
+      }
+
+      .invoice-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .invoice-actions button {
+        margin-top: 0;
+      }
+
+      .status {
+        display: none;
+        margin: 0 0 20px;
+        padding: 14px 16px;
+        border-radius: 10px;
+        color: #166534;
+        background: #dcfce7;
+      }
+
+      .status.visible {
+        display: block;
+      }
+
+      .status.error {
+        color: #991b1b;
+        background: #fee2e2;
+      }
+
+      .footer {
+        padding: 0 0 32px;
+        color: #6b7280;
+        font-size: 14px;
+        text-align: center;
+      }
+
+      @media (max-width: 760px) {
+        .hero {
+          padding: 48px 0 72px;
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .grid .card {
+          margin-bottom: 0;
+        }
+
+        .card {
+          padding: 22px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .field-row,
+        .invoice {
+          grid-template-columns: 1fr;
+        }
+
+        .amount {
+          white-space: normal;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="container">
+        <p class="eyebrow">Facturation simplifiée</p>
+        <h1>FactureBJ</h1>
+        <p class="hero-text">Ajoutez un client, simulez son paiement et générez automatiquement sa facture.</p>
+        <span class="badge">Application autonome</span>
+      </div>
+    </header>
+
+    <main class="container">
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <div class="grid">
+        <section class="card">
+          <p class="step">Étape 1</p>
+          <h2>Ajouter un client</h2>
+          <form id="client-form">
+            <label for="client-name">Nom ou entreprise</label>
+            <input id="client-name" name="name" type="text" minlength="2" maxlength="120" placeholder="Awa Mensah" required>
+
+            <label for="client-email">Adresse e-mail</label>
+            <input id="client-email" name="email" type="email" placeholder="awa@example.com" required>
+
+            <button type="submit">Ajouter le client</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <p class="step">Étape 2</p>
+          <h2>Simuler un paiement</h2>
+          <form id="payment-form">
+            <label for="client-id">Client</label>
+            <select id="client-id" name="clientId" required>
+              <option value="">Sélectionnez un client</option>
+            </select>
+
+            <div class="field-row">
+              <div>
+                <label for="amount">Montant</label>
+                <input id="amount" name="amount" type="number" min="0.01" step="0.01" placeholder="125.00" required>
+              </div>
+              <div>
+                <label for="currency">Devise</label>
+                <select id="currency" name="currency">
+                  <option value="EUR">EUR</option>
+                  <option value="XOF">XOF</option>
+                  <option value="USD">USD</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit">Payer et générer la facture</button>
+          </form>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="section-heading">
+          <h2>Clients</h2>
+          <span id="client-count" class="count"></span>
+        </div>
+        <ul id="clients-list" class="list"></ul>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <h2>Factures</h2>
+          <span id="invoice-count" class="count"></span>
+        </div>
+        <div id="invoices-list" class="invoices"></div>
+      </section>
+    </main>
+
+    <footer class="container footer">
+      Paiements simulés. Les données sont enregistrées localement dans votre navigateur.
+    </footer>
+
+    <script>
+      'use strict';
+
+      const STORAGE_KEY = 'facturebj-data-v1';
+      let data = emptyData();
+
+      function emptyData() {
+        return {
+          clients: [],
+          payments: [],
+          invoices: [],
+          invoiceSequence: 0
+        };
+      }
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return emptyData();
+          }
+
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') {
+            return emptyData();
+          }
+
+          const invoices = Array.isArray(parsed.invoices) ? parsed.invoices : [];
+          return {
+            clients: Array.isArray(parsed.clients) ? parsed.clients : [],
+            payments: Array.isArray(parsed.payments) ? parsed.payments : [],
+            invoices,
+            invoiceSequence: Number.isInteger(parsed.invoiceSequence) ? parsed.invoiceSequence : invoices.length
+          };
+        } catch {
+          return emptyData();
+        }
+      }
+
+      function saveData(value) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+      }
+
+      function createId() {
+        if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
+          return globalThis.crypto.randomUUID();
+        }
+        return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+      }
+
+      function parseAmount(value) {
+        if (!['number', 'string'].includes(typeof value)) {
+          throw new Error('Le montant est invalide');
+        }
+
+        const normalized = typeof value === 'string' ? value.trim().replace(',', '.') : value;
+        const amount = Number(normalized);
+        const cents = Math.round(amount * 100);
+
+        if (!Number.isFinite(amount) || amount <= 0 || !Number.isSafeInteger(cents) || cents <= 0) {
+          throw new Error('Le montant doit être supérieur à zéro');
+        }
+
+        return cents;
+      }
+
+      function createClient(value, input = {}, now = new Date()) {
+        const name = String(input.name ?? '').trim();
+        const email = String(input.email ?? '').trim().toLowerCase();
+
+        if (name.length < 2 || name.length > 120) {
+          throw new Error('Le nom du client doit contenir entre 2 et 120 caractères');
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          throw new Error('L’adresse e-mail du client est invalide');
+        }
+
+        if (value.clients.some((client) => client.email === email)) {
+          throw new Error('Un client utilise déjà cet e-mail');
+        }
+
+        const client = {
+          id: createId(),
+          name,
+          email,
+          createdAt: now.toISOString()
+        };
+        value.clients.push(client);
+        return client;
+      }
+
+      function simulatePayment(value, input = {}, now = new Date()) {
+        const client = value.clients.find((item) => item.id === input.clientId);
+        if (!client) {
+          throw new Error('Client introuvable');
+        }
+
+        const amount = parseAmount(input.amount);
+        const currency = String(input.currency ?? 'EUR').trim().toUpperCase();
+        if (!/^[A-Z]{3}$/.test(currency)) {
+          throw new Error('La devise doit contenir trois lettres');
+        }
+
+        const payment = {
+          id: createId(),
+          clientId: client.id,
+          amount,
+          currency,
+          status: 'paid',
+          paidAt: now.toISOString()
+        };
+
+        value.invoiceSequence += 1;
+        const sequence = String(value.invoiceSequence).padStart(4, '0');
+        const invoice = {
+          id: createId(),
+          number: `FAC-${now.getUTCFullYear()}-${sequence}`,
+          clientId: client.id,
+          paymentId: payment.id,
+          amount,
+          currency,
+          issuedAt: now.toISOString()
+        };
+
+        value.payments.push(payment);
+        value.invoices.push(invoice);
+        return { payment, invoice };
+      }
+
+      function withClient(value, invoice) {
+        const client = value.clients.find((item) => item.id === invoice.clientId);
+        return {
+          ...invoice,
+          clientName: client ? client.name : 'Client inconnu',
+          clientEmail: client ? client.email : ''
+        };
+      }
+
+      function listInvoices(value) {
+        return value.invoices
+          .map((invoice) => withClient(value, invoice))
+          .sort((a, b) => b.issuedAt.localeCompare(a.issuedAt));
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (character) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#039;'
+        })[character]);
+      }
+
+      function formatAmount(cents, currency) {
+        return new Intl.NumberFormat('fr-FR', {
+          style: 'currency',
+          currency
+        }).format(cents / 100);
+      }
+
+      function formatDate(value) {
+        return new Intl.DateTimeFormat('fr-FR', {
+          dateStyle: 'long',
+          timeZone: 'UTC'
+        }).format(new Date(value));
+      }
+
+      function renderInvoiceHtml(invoice) {
+        const number = escapeHtml(invoice.number);
+        const clientName = escapeHtml(invoice.clientName);
+        const clientEmail = escapeHtml(invoice.clientEmail);
+        const amount = escapeHtml(formatAmount(invoice.amount, invoice.currency));
+        const issuedAt = escapeHtml(formatDate(invoice.issuedAt));
+
+        return `<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Facture ${number}</title>
+    <style>
+      body { margin: 0; background: #f3f4f8; color: #172033; font-family: Arial, sans-serif; }
+      main { max-width: 760px; margin: 48px auto; padding: 48px; background: white; border-radius: 16px; }
+      header { display: flex; justify-content: space-between; gap: 24px; border-bottom: 2px solid #4f46e5; padding-bottom: 24px; }
+      h1 { margin: 0; color: #4f46e5; }
+      .number { font-size: 20px; font-weight: bold; }
+      .client { margin: 32px 0; }
+      .client p { margin: 6px 0; color: #526079; }
+      .total { display: flex; justify-content: space-between; align-items: center; margin-top: 32px; padding: 24px; background: #eef2ff; border-radius: 12px; }
+      .total strong { font-size: 28px; color: #4338ca; }
+      .paid { color: #15803d; font-weight: bold; }
+      .demo { margin-top: 32px; color: #6b7280; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>FactureBJ</h1>
+          <p>Facture de services</p>
+        </div>
+        <div>
+          <div class="number">${number}</div>
+          <div>${issuedAt}</div>
+        </div>
+      </header>
+      <section class="client">
+        <h2>Facturé à</h2>
+        <p><strong>${clientName}</strong></p>
+        <p>${clientEmail}</p>
+      </section>
+      <section class="total">
+        <span>Montant total<br><span class="paid">Paiement simulé confirmé</span></span>
+        <strong>${amount}</strong>
+      </section>
+      <p class="demo">Document de démonstration généré automatiquement après simulation d’un paiement.</p>
+    </main>
+  </body>
+</html>
+`;
+      }
+
+      function init() {
+        data = loadData();
+
+        const statusElement = document.querySelector('#status');
+        const clientForm = document.querySelector('#client-form');
+        const paymentForm = document.querySelector('#payment-form');
+        const clientSelect = document.querySelector('#client-id');
+        const amountInput = document.querySelector('#amount');
+        const clientsList = document.querySelector('#clients-list');
+        const invoicesList = document.querySelector('#invoices-list');
+        const clientCount = document.querySelector('#client-count');
+        const invoiceCount = document.querySelector('#invoice-count');
+
+        function showStatus(message, isError = false) {
+          statusElement.textContent = message;
+          statusElement.className = `status visible${isError ? ' error' : ''}`;
+        }
+
+        function showEmpty(container, message) {
+          const paragraph = document.createElement('p');
+          paragraph.className = 'empty';
+          paragraph.textContent = message;
+          container.append(paragraph);
+        }
+
+        function renderClients() {
+          clientSelect.replaceChildren();
+          clientsList.replaceChildren();
+
+          const placeholder = document.createElement('option');
+          placeholder.value = '';
+          placeholder.textContent = 'Sélectionnez un client';
+          clientSelect.append(placeholder);
+
+          const clients = [...data.clients].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+          clientCount.textContent = `${clients.length} client${clients.length > 1 ? 's' : ''}`;
+
+          if (clients.length === 0) {
+            showEmpty(clientsList, 'Aucun client pour le moment.');
+            return;
+          }
+
+          for (const client of clients) {
+            const option = document.createElement('option');
+            option.value = client.id;
+            option.textContent = `${client.name} — ${client.email}`;
+            clientSelect.append(option);
+
+            const item = document.createElement('li');
+            const name = document.createElement('strong');
+            const email = document.createElement('span');
+            name.textContent = client.name;
+            email.textContent = client.email;
+            item.append(name, email);
+            clientsList.append(item);
+          }
+        }
+
+        function renderInvoices() {
+          invoicesList.replaceChildren();
+          const invoices = listInvoices(data);
+          invoiceCount.textContent = `${invoices.length} facture${invoices.length > 1 ? 's' : ''}`;
+
+          if (invoices.length === 0) {
+            showEmpty(invoicesList, 'Les factures générées apparaîtront ici.');
+            return;
+          }
+
+          for (const invoice of invoices) {
+            const article = document.createElement('article');
+            article.className = 'invoice';
+
+            const details = document.createElement('div');
+            const title = document.createElement('h3');
+            const meta = document.createElement('p');
+            title.textContent = invoice.number;
+            meta.textContent = `${invoice.clientName} · ${new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' }).format(new Date(invoice.issuedAt))}`;
+            details.append(title, meta);
+
+            const amount = document.createElement('strong');
+            amount.className = 'amount';
+            amount.textContent = formatAmount(invoice.amount, invoice.currency);
+
+            const actions = document.createElement('div');
+            actions.className = 'invoice-actions';
+
+            const download = document.createElement('button');
+            download.type = 'button';
+            download.className = 'secondary';
+            download.textContent = 'Télécharger HTML';
+            download.addEventListener('click', () => downloadInvoice(invoice.id));
+
+            const print = document.createElement('button');
+            print.type = 'button';
+            print.className = 'secondary';
+            print.textContent = 'Imprimer';
+            print.addEventListener('click', () => printInvoice(invoice.id));
+
+            actions.append(download, print);
+            article.append(details, amount, actions);
+            invoicesList.append(article);
+          }
+        }
+
+        function getInvoice(id) {
+          const invoice = listInvoices(data).find((item) => item.id === id);
+          if (!invoice) {
+            throw new Error('Facture introuvable');
+          }
+          return invoice;
+        }
+
+        function downloadInvoice(id) {
+          const invoice = getInvoice(id);
+          const blob = new Blob([renderInvoiceHtml(invoice)], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `facture-${invoice.number}.html`;
+          document.body.append(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 0);
+        }
+
+        function printInvoice(id) {
+          const invoice = getInvoice(id);
+          const printWindow = window.open('', '_blank');
+          if (!printWindow) {
+            showStatus('Autorisez les fenêtres pop-up pour imprimer la facture.', true);
+            return;
+          }
+          printWindow.document.open();
+          printWindow.document.write(renderInvoiceHtml(invoice));
+          printWindow.document.close();
+          printWindow.focus();
+          printWindow.print();
+        }
+
+        clientForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const formData = new FormData(clientForm);
+
+          try {
+            createClient(data, {
+              name: formData.get('name'),
+              email: formData.get('email')
+            });
+            saveData(data);
+            clientForm.reset();
+            showStatus('Client ajouté avec succès.');
+            renderClients();
+          } catch (error) {
+            showStatus(error.message || 'Erreur inattendue', true);
+          }
+        });
+
+        paymentForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const formData = new FormData(paymentForm);
+
+          try {
+            const { invoice } = simulatePayment(data, {
+              clientId: formData.get('clientId'),
+              amount: formData.get('amount'),
+              currency: formData.get('currency')
+            });
+            saveData(data);
+            amountInput.value = '';
+            showStatus(`Paiement simulé. Facture ${invoice.number} générée.`);
+            renderInvoices();
+          } catch (error) {
+            showStatus(error.message || 'Erreur inattendue', true);
+          }
+        });
+
+        renderClients();
+        renderInvoices();
+      }
+
+      if (typeof document !== 'undefined') {
+        init();
+      }
+    </script>
+  </body>
+</html>
